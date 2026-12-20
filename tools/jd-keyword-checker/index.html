@@ -5,11 +5,11 @@
 <meta property="og:title" content="Free JD Keyword Checker for .NET Developers — StackToOffer"><meta property="og:description" content="Paste a job description and your resume to get a keyword match score, missing .NET skills, and proof-bullet prompts. Runs 100% in your browser.">
 <meta property="og:type" content="website"><meta property="og:image" content="https://stacktooffer-site.pages.dev/assets/img/og.png">
 <link rel="stylesheet" href="/assets/style.css"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "JD Keyword Checker for .NET Developers", "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Free in-browser tool that scores a .NET developer resume against a job description and lists missing skills."}</script></head><body>
-<header><div class="nav"><a class="logo" href="/">StackToOffer</a><a href="/tools/jd-keyword-checker/">JD Keyword Checker</a><a href="/guides/">Guides</a><a href="/#pricing">Job Hunt System</a><span class="spacer"></span><a class="btn" href="https://stackoffer.gumroad.com/l/job-hunt-system-lite">Get the free Lite tracker</a></div></header>
+<header><div class="nav"><a class="logo" href="/">StackToOffer</a><a href="/tools/jd-keyword-checker/">JD Keyword Checker</a><a href="/guides/">Guides</a><a href="/#pricing">Job Hunt System</a><span class="spacer"></span><a href="https://stackoffer.gumroad.com/l/job-hunt-system-lite">Free Lite tracker</a></div></header>
 <main>
 <h1>Free JD Keyword Checker for .NET Developers</h1>
 <p>Paste a job description and your resume text. You will get a keyword match score, the .NET skills the JD asks for that your resume never mentions, and proof-bullet prompts for each gap. <strong>Everything runs in your browser — nothing is uploaded.</strong></p>
-<div class="cta-row"><button class="btn secondary" id="sample">Load sample JD + resume</button><button class="btn secondary" id="clear">Clear</button></div>
+<p class="small"><button class="linkbtn" id="sample">Load a sample JD and resume</button> · <button class="linkbtn" id="clear">Clear</button></p>
 <div class="cols"><div><label for="jd">Job description</label><textarea id="jd" placeholder="Paste the full job description here..."></textarea></div>
 <div><label for="resume">Your resume (plain text)</label><textarea id="resume" placeholder="Paste your resume text here..."></textarea></div></div>
 <div class="cta-row"><button class="btn" id="run">Check my match</button><button class="btn secondary" id="copy" disabled>Copy report</button></div>
@@ -23,11 +23,12 @@
 const SAMPLE_JD = `Senior .NET Developer. We are hiring a backend engineer to build ASP.NET Core Web API services on .NET 8. Requirements: strong C#, Entity Framework Core, SQL Server, REST API design, JWT authentication, Azure App Service, Docker, CI/CD with GitHub Actions, xUnit unit testing, Redis caching, microservices experience, and performance optimization. React and TypeScript are a plus.`;
 const SAMPLE_RESUME = `Full-stack developer with 4 years of experience. Built web applications with C# and ASP.NET, SQL Server databases, and JavaScript front ends. Experience with REST services, Git, and Agile teams. Wrote unit tests and fixed production bugs.`;
 let lastReport="";
-document.getElementById("sample").onclick=()=>{document.getElementById("jd").value=SAMPLE_JD;document.getElementById("resume").value=SAMPLE_RESUME;};
-document.getElementById("clear").onclick=()=>{document.getElementById("jd").value="";document.getElementById("resume").value="";document.getElementById("out").innerHTML="";};
-document.getElementById("run").onclick=()=>{
- const jd=document.getElementById("jd").value, rs=document.getElementById("resume").value;
- if(jd.trim().length<50||rs.trim().length<50){document.getElementById("out").innerHTML='<div class="result">Paste a fuller job description and resume (at least a few sentences each) so the match means something.</div>';return;}
+const el=id=>document.getElementById(id);
+if(el("sample"))el("sample").onclick=()=>{el("jd").value=SAMPLE_JD;el("resume").value=SAMPLE_RESUME;};
+if(el("clear"))el("clear").onclick=()=>{el("jd").value="";el("resume").value="";el("out").innerHTML="";};
+el("run").onclick=()=>{
+ const jd=el("jd").value, rs=el("resume").value;
+ if(jd.trim().length<50||rs.trim().length<50){el("out").innerHTML='<div class="result">Paste a fuller job description and resume (at least a few sentences each) so the match means something.</div>';return;}
  const r=analyze(jd,rs);
  const verdict = r.score>=70?"Strong match - apply and polish proof bullets.":r.score>=55?"Close - add the genuine gaps below, then re-check.":"Weak match - check whether the JD wants a different stack, or your resume hides real skills.";
  const chips=(arr,cls)=>arr.length?arr.map(s=>`<span class="chip ${cls}">${s}</span>`).join(""):"<em>none</em>";
@@ -35,8 +36,8 @@ document.getElementById("run").onclick=()=>{
 Matched: ${r.matched.join(", ")||"none"}
 Missing: ${r.missing.join(", ")||"none"}
 Verdict: ${verdict}`;
- document.getElementById("copy").disabled=false;
- document.getElementById("out").innerHTML=`<div class="result"><div class="score">${r.score}%</div><div class="bar"><div style="width:${r.score}%"></div></div>
+ el("copy").disabled=false;
+ el("out").innerHTML=`<div class="result"><div class="score">${r.score}%</div><div class="bar"><div style="width:${r.score}%"></div></div>
  <p><strong>${r.matched.length} of ${r.total}</strong> skills named in the JD appear in your resume. ${verdict}</p>
  <h3>Matched skills</h3><p>${chips(r.matched,"ok")}</p>
  <h3>Missing skills (add only if true)</h3><p>${chips(r.missing,"miss")}</p>
@@ -44,7 +45,7 @@ Verdict: ${verdict}`;
  <h3>Proof-bullet prompts</h3>${r.bullets.length?"<ul>"+r.bullets.map(b=>`<li>${b}</li>`).join("")+"</ul>":"<p>No missing skills - focus on quantifying your existing bullets.</p>"}
  <p class="small">Tip: log this score as the JD Match % in your tracker. Aim to apply at 70%+.</p></div>`;
 };
-document.getElementById("copy").onclick=async()=>{try{await navigator.clipboard.writeText(lastReport);document.getElementById("copy").textContent="Copied";}catch(e){alert(lastReport);}};
+el("copy").onclick=async()=>{try{await navigator.clipboard.writeText(lastReport);el("copy").textContent="Copied";}catch(e){alert(lastReport);}};
 </script>
 </main>
 <footer><div class="wrap"><strong>StackToOffer</strong> — faceless systems for .NET &amp; full-stack job hunts. The JD Keyword Checker runs 100% in your browser; your resume never leaves your device. Templates organize a job search; they cannot guarantee interviews or offers. © 2026 StackToOffer.</div></footer>

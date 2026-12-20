@@ -5,20 +5,60 @@
 <meta property="og:title" content=".NET Full-Stack Job Hunt System — StackToOffer"><meta property="og:description" content="Free JD keyword checker, job application tracker, ATS resume swipe file and interview system for .NET/C# full-stack developers.">
 <meta property="og:type" content="website"><meta property="og:image" content="https://stacktooffer-site.pages.dev/assets/img/og.png">
 <link rel="stylesheet" href="/assets/style.css"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Product", "name": ".NET Full-Stack Job Hunt System", "description": "Job application tracker, ATS resume swipe file, interview funnel system, scripts and 30-day sprint for .NET/C# full-stack developers.", "brand": {"@type": "Brand", "name": "StackToOffer"}, "offers": {"@type": "Offer", "price": "15", "priceCurrency": "USD", "availability": "https://schema.org/InStock", "url": "https://stackoffer.gumroad.com/l/dotnet-job-hunt-system"}}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does the Job Hunt System work on Notion's free plan?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Every database, view, and checklist in the System works on Notion's free plan, and an Excel/Google Sheets version is included."}}, {"@type": "Question", "name": "Does the JD Keyword Checker upload my resume?", "acceptedAnswer": {"@type": "Answer", "text": "No. The checker runs entirely in your browser with JavaScript. Nothing is uploaded or stored."}}, {"@type": "Question", "name": "Is this only for .NET developers?", "acceptedAnswer": {"@type": "Answer", "text": "The tracker, sprint, and scripts work for any software role. The resume swipe file and question bank are written specifically for .NET/C# full-stack roles (ASP.NET Core, EF Core, SQL Server, React, Azure)."}}, {"@type": "Question", "name": "Can a template guarantee me a job?", "acceptedAnswer": {"@type": "Answer", "text": "No template can. The System removes the common silent failures: untracked follow-ups, resumes that list skills without proof, and weeks spent fixing the wrong interview stage."}}]}</script></head><body>
-<header><div class="nav"><a class="logo" href="/">StackToOffer</a><a href="/tools/jd-keyword-checker/">JD Keyword Checker</a><a href="/guides/">Guides</a><a href="/#pricing">Job Hunt System</a><span class="spacer"></span><a class="btn" href="https://stackoffer.gumroad.com/l/job-hunt-system-lite">Get the free Lite tracker</a></div></header>
+<header><div class="nav"><a class="logo" href="/">StackToOffer</a><a href="/tools/jd-keyword-checker/">JD Keyword Checker</a><a href="/guides/">Guides</a><a href="/#pricing">Job Hunt System</a><span class="spacer"></span><a href="https://stackoffer.gumroad.com/l/job-hunt-system-lite">Free Lite tracker</a></div></header>
 <main>
-<section class="hero"><h1>Turn your .NET stack into interviews — and interviews into offers.</h1>
-<p>Most .NET job searches don't fail on skill. They fail on untracked follow-ups, resumes that list technologies without proof, and weeks spent grinding the wrong interview stage. The Job Hunt System fixes all three, in one system.</p>
-<div class="cta-row"><a class="btn" href="/tools/jd-keyword-checker/">Try the free JD Keyword Checker</a><a class="btn secondary" href="https://stackoffer.gumroad.com/l/job-hunt-system-lite">Get the free Lite tracker</a></div>
-<p class="small">Free tools first. No signup, no upload — the checker runs in your browser.</p></section>
+<section class="hero"><div class="hero-grid"><div>
+<h1>Find out why your .NET applications aren't converting</h1>
+<p>StackToOffer makes two things for .NET and full-stack developers: a free checker that scores your resume against a job description, and a paid system — an application tracker, an ATS resume swipe file, and interview prep — for fixing what the score exposes.</p>
+<p>Paste a job description and your resume into the checker. It lists the skills the JD asks for that your resume never mentions, and gives you a proof-bullet prompt for each gap. It runs in your browser; nothing is uploaded.</p>
+<div class="cta-row"><a class="btn" href="#checker">Check my resume against a JD</a></div>
+<p class="small">Or start with the <a href="https://stackoffer.gumroad.com/l/job-hunt-system-lite">free Lite tracker</a> — application pipeline and ATS checklist, no payment.</p>
+</div>
+<div class="checker-panel" id="checker">
+<h2 class="panel-title">JD Keyword Checker</h2>
+<label for="jd">Job description</label><textarea id="jd" placeholder="Paste the full job description here..."></textarea>
+<label for="resume">Your resume (plain text)</label><textarea id="resume" placeholder="Paste your resume text here..."></textarea>
+<div class="cta-row"><button class="btn" id="run">Check my match</button><button class="btn secondary" id="copy" disabled>Copy report</button></div>
+<p class="small"><button class="linkbtn" id="sample">Load a sample JD and resume</button> · <button class="linkbtn" id="clear">Clear</button> · <a href="/tools/jd-keyword-checker/">How to read your score</a></p>
+<div id="out"></div>
+</div></div></section>
+<script src="/tools/jd-keyword-checker/checker.js"></script>
+<script>
+const SAMPLE_JD = `Senior .NET Developer. We are hiring a backend engineer to build ASP.NET Core Web API services on .NET 8. Requirements: strong C#, Entity Framework Core, SQL Server, REST API design, JWT authentication, Azure App Service, Docker, CI/CD with GitHub Actions, xUnit unit testing, Redis caching, microservices experience, and performance optimization. React and TypeScript are a plus.`;
+const SAMPLE_RESUME = `Full-stack developer with 4 years of experience. Built web applications with C# and ASP.NET, SQL Server databases, and JavaScript front ends. Experience with REST services, Git, and Agile teams. Wrote unit tests and fixed production bugs.`;
+let lastReport="";
+const el=id=>document.getElementById(id);
+if(el("sample"))el("sample").onclick=()=>{el("jd").value=SAMPLE_JD;el("resume").value=SAMPLE_RESUME;};
+if(el("clear"))el("clear").onclick=()=>{el("jd").value="";el("resume").value="";el("out").innerHTML="";};
+el("run").onclick=()=>{
+ const jd=el("jd").value, rs=el("resume").value;
+ if(jd.trim().length<50||rs.trim().length<50){el("out").innerHTML='<div class="result">Paste a fuller job description and resume (at least a few sentences each) so the match means something.</div>';return;}
+ const r=analyze(jd,rs);
+ const verdict = r.score>=70?"Strong match - apply and polish proof bullets.":r.score>=55?"Close - add the genuine gaps below, then re-check.":"Weak match - check whether the JD wants a different stack, or your resume hides real skills.";
+ const chips=(arr,cls)=>arr.length?arr.map(s=>`<span class="chip ${cls}">${s}</span>`).join(""):"<em>none</em>";
+ lastReport=`JD Keyword Match: ${r.score}% (${r.matched.length}/${r.total} JD skills found in resume)
+Matched: ${r.matched.join(", ")||"none"}
+Missing: ${r.missing.join(", ")||"none"}
+Verdict: ${verdict}`;
+ el("copy").disabled=false;
+ el("out").innerHTML=`<div class="result"><div class="score">${r.score}%</div><div class="bar"><div style="width:${r.score}%"></div></div>
+ <p><strong>${r.matched.length} of ${r.total}</strong> skills named in the JD appear in your resume. ${verdict}</p>
+ <h3>Matched skills</h3><p>${chips(r.matched,"ok")}</p>
+ <h3>Missing skills (add only if true)</h3><p>${chips(r.missing,"miss")}</p>
+ <h3>Other frequent JD terms missing from your resume</h3><p>${r.terms.length?r.terms.map(t=>`<span class="chip">${t.term} x${t.count}</span>`).join(""):"<em>none</em>"}</p>
+ <h3>Proof-bullet prompts</h3>${r.bullets.length?"<ul>"+r.bullets.map(b=>`<li>${b}</li>`).join("")+"</ul>":"<p>No missing skills - focus on quantifying your existing bullets.</p>"}
+ <p class="small">Tip: log this score as the JD Match % in your tracker. Aim to apply at 70%+.</p></div>`;
+};
+el("copy").onclick=async()=>{try{await navigator.clipboard.writeText(lastReport);el("copy").textContent="Copied";}catch(e){alert(lastReport);}};
+</script>
 
-<h2>Start with the free checker</h2>
-<p>Paste a job description and your resume. In seconds you get your keyword match score, the exact .NET skills the JD asks for that your resume never mentions, and proof-bullet prompts to fix each gap — but only for skills you genuinely have.</p>
+<h2>How the System works</h2>
+<p>Most stalled .NET job searches fail at one stage of the funnel — no screens, failed coding rounds, or final-round rejections. The System is organized around finding that stage and fixing it, in order:</p>
 <div class="grid">
-<div class="card"><h3>1. Diagnose</h3><p>Find your funnel stage: no screens, failing OAs, failing coding rounds, or failing finals. Each stage has a different fix.</p></div>
-<div class="card"><h3>2. Prove</h3><p>Replace skill walls with evidence bullets: ASP.NET Core, EF Core/SQL, React, Azure, testing, and legacy migration — 60+ ready structures.</p></div>
-<div class="card"><h3>3. Track</h3><p>Every application, resume version, JD match %, and follow-up date in one pipeline that tells you what to do today.</p></div>
-<div class="card"><h3>4. Convert</h3><p>Interview prep by stage, a .NET question bank, system-design framework, STAR bank, and scripts for referrals through negotiation.</p></div>
+<div class="card"><h3><span class="step">1.</span> Diagnose</h3><p>Count your screens per 20 applications. Fewer than 2 usually means the resume, not the market. The funnel guide maps each drop-off stage to its fix, so you stop preparing for the wrong round.</p></div>
+<div class="card"><h3><span class="step">2.</span> Prove</h3><p>60+ resume bullets structured as action, technology, and measured result — covering ASP.NET Core, EF Core and SQL, React, Azure, testing, and legacy migration. Each one replaces a bare skill claim with evidence.</p></div>
+<div class="card"><h3><span class="step">3.</span> Track</h3><p>One pipeline from Wishlist to Offer, with follow-up dates, resume-version tracking, and a dashboard that computes your screen, interview, and offer rates from the applications you log.</p></div>
+<div class="card"><h3><span class="step">4.</span> Convert</h3><p>Interview prep split by stage: a .NET question bank, a 35-minute system-design framework, a STAR story bank, and scripts for referral asks, follow-ups, and salary negotiation.</p></div>
 </div>
 
 <h2>What's inside the System</h2>
@@ -31,21 +71,21 @@
 <tr><td>Templates</td><td>ATS-safe single-column resume + cover letter (Word)</td></tr></table>
 
 <section id="pricing"><h2>Pricing</h2>
-<div class="card"><div class="price">$15</div><p>One payment. Yours forever, including v1.x updates. Works on Notion's free plan; Excel/Google Sheets version included.</p>
+<div class="card"><div class="price">$15</div><p>One payment, including v1.x updates. Works on Notion's free plan; an Excel/Google Sheets version is included.</p>
 <p><a class="btn" href="https://stackoffer.gumroad.com/l/dotnet-job-hunt-system">Get the .NET Full-Stack Job Hunt System</a></p>
-<p class="small">Comparable single-purpose job trackers sell for $12–$19. This is the tracker plus the resume system, interview system, scripts, and sprint.</p></div></section>
+<p class="small">Single-purpose job trackers on Gumroad sell for $12–$19. The System includes the tracker, the resume swipe file, interview prep, scripts, and the 30-day sprint.</p></div></section>
 
 <h2>Free guides</h2>
 <div class="grid">
-<div class="card"><h3><a href="/guides/dotnet-developer-resume-ats-keywords.html">.NET Resume ATS Keywords</a></h3><p>The exact terms parsers and recruiters match on — and how to prove each one.</p></div>
-<div class="card"><h3><a href="/guides/aspnet-core-interview-questions.html">ASP.NET Core Interview Questions</a></h3><p>The questions that actually recur, with what a strong answer contains.</p></div>
-<div class="card"><h3><a href="/guides/job-application-tracker-software-engineers.html">Job Application Tracker Guide</a></h3><p>Stages, fields, and funnel math for a serious software job search.</p></div>
-<div class="card"><h3><a href="/guides/dotnet-system-design-interview.html">.NET System Design Framework</a></h3><p>A 35-minute structure for full-stack design rounds.</p></div>
+<div class="card"><h3><a href="/guides/dotnet-developer-resume-ats-keywords.html">.NET Resume ATS Keywords</a></h3><p>The six keyword groups recruiters actually search for, and a proof-bullet structure for each one.</p></div>
+<div class="card"><h3><a href="/guides/aspnet-core-interview-questions.html">ASP.NET Core Interview Questions</a></h3><p>The questions that recur across interviews, and what a strong answer contains beyond the definition.</p></div>
+<div class="card"><h3><a href="/guides/job-application-tracker-software-engineers.html">Job Application Tracker Guide</a></h3><p>The pipeline stages, fields, and funnel rates worth tracking — and the ones that waste your time.</p></div>
+<div class="card"><h3><a href="/guides/dotnet-system-design-interview.html">.NET System Design Framework</a></h3><p>A 35-minute structure for full-stack design rounds: requirements, API, data model, scaling, trade-offs.</p></div>
 </div>
 
 <h2>FAQ</h2>
 <h3>Does it work on Notion's free plan?</h3><p>Yes — every database and view works on the free plan, and the Excel/Google Sheets workbook is included if you prefer spreadsheets.</p>
-<h3>Does the checker upload my resume?</h3><p>No. It runs 100% in your browser. Close the tab and the text is gone.</p>
+<h3>Does the checker upload my resume?</h3><p>No. It runs in your browser. Close the tab and the text is gone.</p>
 <h3>Can this guarantee me a job?</h3><p>No template can, and anyone promising that is selling fiction. This system removes the silent failures you control: tracking, proof, and stage diagnosis.</p>
 </main>
 <footer><div class="wrap"><strong>StackToOffer</strong> — faceless systems for .NET &amp; full-stack job hunts. The JD Keyword Checker runs 100% in your browser; your resume never leaves your device. Templates organize a job search; they cannot guarantee interviews or offers. © 2026 StackToOffer.</div></footer>
