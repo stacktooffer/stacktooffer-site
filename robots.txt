@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://stacktooffer-site.pages.dev/sitemap.xml
