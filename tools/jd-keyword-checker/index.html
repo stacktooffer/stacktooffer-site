@@ -24,6 +24,7 @@ const SAMPLE_JD = `Senior .NET Developer. We are hiring a backend engineer to bu
 const SAMPLE_RESUME = `Full-stack developer with 4 years of experience. Built web applications with C# and ASP.NET, SQL Server databases, and JavaScript front ends. Experience with REST services, Git, and Agile teams. Wrote unit tests and fixed production bugs.`;
 let lastReport="";
 const el=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const reduceMotion=()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const stageResult=()=>el("out").scrollIntoView({behavior:reduceMotion()?"auto":"smooth",block:"nearest"});
 if(el("sample"))el("sample").onclick=()=>{el("jd").value=SAMPLE_JD;el("resume").value=SAMPLE_RESUME;el("run").focus();};
@@ -33,7 +34,7 @@ el("run").onclick=()=>{
  if(jd.trim().length<50||rs.trim().length<50){el("out").innerHTML='<div class="result">Paste a fuller job description and resume (at least a few sentences each) so the match means something.</div>';stageResult();return;}
  const r=analyze(jd,rs);
  const verdict = r.score>=70?"Strong match - apply and polish proof bullets.":r.score>=55?"Close - add the genuine gaps below, then re-check.":"Weak match - check whether the JD wants a different stack, or your resume hides real skills.";
- const chips=(arr,cls)=>arr.length?arr.map(s=>`<span class="chip ${cls}">${s}</span>`).join(""):"<em>none</em>";
+ const chips=(arr,cls)=>arr.length?arr.map(s=>`<span class="chip ${cls}">${esc(s)}</span>`).join(""):"<em>none</em>";
  lastReport=`JD Keyword Match: ${r.score}% (${r.matched.length}/${r.total} JD skills found in resume)
 Matched: ${r.matched.join(", ")||"none"}
 Missing: ${r.missing.join(", ")||"none"}
@@ -43,8 +44,8 @@ Verdict: ${verdict}`;
  <p><strong>${r.matched.length} of ${r.total}</strong> skills named in the JD appear in your resume. ${verdict}</p>
  <h3>Matched skills</h3><p>${chips(r.matched,"ok")}</p>
  <h3>Missing skills (add only if true)</h3><p>${chips(r.missing,"miss")}</p>
- <h3>Other frequent JD terms missing from your resume</h3><p>${r.terms.length?r.terms.map(t=>`<span class="chip">${t.term} x${t.count}</span>`).join(""):"<em>none</em>"}</p>
- <h3>Proof-bullet prompts</h3>${r.bullets.length?"<ul>"+r.bullets.map(b=>`<li>${b}</li>`).join("")+"</ul>":"<p>No missing skills - focus on quantifying your existing bullets.</p>"}
+ <h3>Other frequent JD terms missing from your resume</h3><p>${r.terms.length?r.terms.map(t=>`<span class="chip">${esc(t.term)} x${t.count}</span>`).join(""):"<em>none</em>"}</p>
+ <h3>Proof-bullet prompts</h3>${r.bullets.length?"<ul>"+r.bullets.map(b=>`<li>${esc(b)}</li>`).join("")+"</ul>":"<p>No missing skills - focus on quantifying your existing bullets.</p>"}
  <p class="small">Tip: log this score as the JD Match % in your tracker. Aim to apply at 70%+.</p></div>`;
  stageResult();
 };
