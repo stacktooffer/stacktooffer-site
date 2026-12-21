@@ -24,11 +24,13 @@ const SAMPLE_JD = `Senior .NET Developer. We are hiring a backend engineer to bu
 const SAMPLE_RESUME = `Full-stack developer with 4 years of experience. Built web applications with C# and ASP.NET, SQL Server databases, and JavaScript front ends. Experience with REST services, Git, and Agile teams. Wrote unit tests and fixed production bugs.`;
 let lastReport="";
 const el=id=>document.getElementById(id);
-if(el("sample"))el("sample").onclick=()=>{el("jd").value=SAMPLE_JD;el("resume").value=SAMPLE_RESUME;};
-if(el("clear"))el("clear").onclick=()=>{el("jd").value="";el("resume").value="";el("out").innerHTML="";};
+const reduceMotion=()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const stageResult=()=>el("out").scrollIntoView({behavior:reduceMotion()?"auto":"smooth",block:"nearest"});
+if(el("sample"))el("sample").onclick=()=>{el("jd").value=SAMPLE_JD;el("resume").value=SAMPLE_RESUME;el("run").focus();};
+if(el("clear"))el("clear").onclick=()=>{el("jd").value="";el("resume").value="";el("out").innerHTML="";el("copy").disabled=true;el("copy").textContent="Copy report";el("jd").focus();};
 el("run").onclick=()=>{
  const jd=el("jd").value, rs=el("resume").value;
- if(jd.trim().length<50||rs.trim().length<50){el("out").innerHTML='<div class="result">Paste a fuller job description and resume (at least a few sentences each) so the match means something.</div>';return;}
+ if(jd.trim().length<50||rs.trim().length<50){el("out").innerHTML='<div class="result">Paste a fuller job description and resume (at least a few sentences each) so the match means something.</div>';stageResult();return;}
  const r=analyze(jd,rs);
  const verdict = r.score>=70?"Strong match - apply and polish proof bullets.":r.score>=55?"Close - add the genuine gaps below, then re-check.":"Weak match - check whether the JD wants a different stack, or your resume hides real skills.";
  const chips=(arr,cls)=>arr.length?arr.map(s=>`<span class="chip ${cls}">${s}</span>`).join(""):"<em>none</em>";
@@ -44,8 +46,9 @@ Verdict: ${verdict}`;
  <h3>Other frequent JD terms missing from your resume</h3><p>${r.terms.length?r.terms.map(t=>`<span class="chip">${t.term} x${t.count}</span>`).join(""):"<em>none</em>"}</p>
  <h3>Proof-bullet prompts</h3>${r.bullets.length?"<ul>"+r.bullets.map(b=>`<li>${b}</li>`).join("")+"</ul>":"<p>No missing skills - focus on quantifying your existing bullets.</p>"}
  <p class="small">Tip: log this score as the JD Match % in your tracker. Aim to apply at 70%+.</p></div>`;
+ stageResult();
 };
-el("copy").onclick=async()=>{try{await navigator.clipboard.writeText(lastReport);el("copy").textContent="Copied";}catch(e){alert(lastReport);}};
+el("copy").onclick=async()=>{try{await navigator.clipboard.writeText(lastReport);const b=el("copy");b.textContent="Copied";b.classList.add("confirmed");setTimeout(()=>{b.textContent="Copy report";b.classList.remove("confirmed");},2000);}catch(e){alert(lastReport);}};
 </script>
 </main>
 <footer><div class="wrap"><strong>StackToOffer</strong> — faceless systems for .NET &amp; full-stack job hunts. The JD Keyword Checker runs 100% in your browser; your resume never leaves your device. Templates organize a job search; they cannot guarantee interviews or offers. © 2026 StackToOffer.</div></footer>
